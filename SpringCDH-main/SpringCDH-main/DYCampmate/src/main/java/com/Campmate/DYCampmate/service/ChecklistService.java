@@ -27,7 +27,8 @@ public class ChecklistService {
                 .map(ChecklistItemDTO::new)
                 .collect(Collectors.toList());
     }
-    //아이템의 카테고리 조회
+
+    // 아이템의 카테고리 조회
     public List<ChecklistCategoryDTO> getAllCategoriesWithItems() {
         List<ChecklistCategoryEntity> categories = checklistCategoryRepository.findAll();
         return categories.stream()
@@ -35,14 +36,12 @@ public class ChecklistService {
                 .collect(Collectors.toList());
     }
 
-
-    // 체크리스트 항목 추가
-    public ChecklistItemDTO addChecklistItem(CustomerEntity customer,
-                                             String itemName) {
+    public ChecklistItemDTO addChecklistItem(CustomerEntity customer, String itemName) {
         ChecklistItemEntity entity = ChecklistItemEntity.builder()
                 .customer(customer)
                 .itemName(itemName)
                 .isChecked(false)
+                .total(1) // 기본값 설정
                 .build();
 
         return new ChecklistItemDTO(checklistItemRepository.save(entity));
@@ -54,6 +53,19 @@ public class ChecklistService {
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 체크리스트 항목 ID: " + itemId));
 
         entity.setIsChecked(isChecked);
+        return new ChecklistItemDTO(checklistItemRepository.save(entity));
+    }
+
+    // ✅✅✅ [추가] 아이템 개수(total) 업데이트 메서드 ✅✅✅
+    public ChecklistItemDTO updateItemQuantity(Long itemId, int total) {
+        if (total < 1) {
+            throw new IllegalArgumentException("개수는 1 이상이어야 합니다.");
+        }
+
+        ChecklistItemEntity entity = checklistItemRepository.findById(itemId)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 체크리스트 항목 ID: " + itemId));
+
+        entity.setTotal(total);
         return new ChecklistItemDTO(checklistItemRepository.save(entity));
     }
 

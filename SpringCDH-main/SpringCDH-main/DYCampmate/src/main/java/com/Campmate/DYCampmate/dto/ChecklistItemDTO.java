@@ -14,10 +14,13 @@ public class ChecklistItemDTO {
     private String itemName;
     private Boolean isChecked;
 
+    private Integer total;
+
     public ChecklistItemDTO(ChecklistItemEntity entity) {
         this.id = entity.getId();
         this.customerId = entity.getCustomer().getId();
         this.itemName = entity.getItemName();
         this.isChecked = entity.getIsChecked();
+        this.total = entity.getTotal();
     }
 }

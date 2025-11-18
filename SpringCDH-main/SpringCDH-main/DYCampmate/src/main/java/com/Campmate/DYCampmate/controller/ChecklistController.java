@@ -2,7 +2,6 @@ package com.Campmate.DYCampmate.controller;
 
 import com.Campmate.DYCampmate.dto.ChecklistCategoryDTO;
 import com.Campmate.DYCampmate.dto.ChecklistItemDTO;
-import com.Campmate.DYCampmate.entity.ChecklistCategoryEntity;
 import com.Campmate.DYCampmate.entity.CustomerEntity;
 import com.Campmate.DYCampmate.repository.CustomerRepo;
 import com.Campmate.DYCampmate.service.ChecklistService;
@@ -27,13 +26,13 @@ public class ChecklistController {
                 .orElseThrow(() -> new IllegalArgumentException("해당 ID의 사용자를 찾을 수 없습니다: " + customerId));
         return ResponseEntity.ok(checklistItemService.getChecklistByCustomer(customer));
     }
+
     // 카테고리 + 해당 아이템 전체 조회
     @GetMapping("/categories-with-items")
     public ResponseEntity<List<ChecklistCategoryDTO>> getCategoriesWithItems() {
         List<ChecklistCategoryDTO> response = checklistItemService.getAllCategoriesWithItems();
         return ResponseEntity.ok(response);
     }
-
 
     // 체크리스트 항목 추가
     @PostMapping("/getAddItem/{customerId}")
@@ -51,6 +50,14 @@ public class ChecklistController {
     public ResponseEntity<ChecklistItemDTO> updateChecked(@PathVariable Long itemId,
                                                           @RequestParam Boolean isChecked) {
         return ResponseEntity.ok(checklistItemService.updateChecked(itemId, isChecked));
+    }
+
+    // ✅✅✅ [추가] 아이템 개수(total) 수정 API ✅✅✅
+    // 안드로이드 앱의 updateItemQuantity 요청을 처리합니다.
+    @PutMapping("/{itemId}/quantity")
+    public ResponseEntity<ChecklistItemDTO> updateQuantity(@PathVariable Long itemId,
+                                                           @RequestParam int total) {
+        return ResponseEntity.ok(checklistItemService.updateItemQuantity(itemId, total));
     }
 
     // 체크리스트 항목 삭제
